@@ -1,8 +1,7 @@
 name: Install
 
-# Installs the published package with PIE, the way users do, from this
-# repository (so it works before and after Packagist lists it), and
-# checks that PHP loads the extension. Runs after each release and on
+# Installs the published package with PIE from Packagist, the way users
+# do, and checks that PHP loads the extension. Runs after each release and on
 # demand.
 on:
   release:
@@ -45,7 +44,6 @@ jobs:
             curl -sSfL -o /usr/local/bin/pie https://github.com/php/pie/releases/latest/download/pie.phar
             chmod +x /usr/local/bin/pie
             pie --version
-            pie repository:add vcs "https://github.com/$GITHUB_REPOSITORY"
             pie install --no-interaction "$GITHUB_REPOSITORY:$CONSTRAINT"
             so="$(php -r "echo ini_get(\"extension_dir\");")/infinispan.so"
             if ! php -m | grep -qx infinispan; then
