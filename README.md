@@ -49,9 +49,10 @@ The full API, options and limits are in the
 
 1. In the source repository, set `php-ext/Cargo.toml` to the new version
    and tag that commit `php-ext-vX.Y.Z`.
-2. Here, push the tag `vX.Y.Z`. The Release workflow builds the 16
-   binaries from that source tag and attaches them to the release
-   `vX.Y.Z`.
+2. Here, push the tag `X.Y.Z`, without a `v`: PIE looks for assets
+   named after the tag exactly as it is spelled. The Release workflow
+   builds the 16 binaries from the source tag and attaches them to the
+   release `X.Y.Z`. The Install workflow then checks `pie install`.
 
 ## License
 
