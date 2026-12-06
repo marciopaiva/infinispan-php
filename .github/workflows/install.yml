@@ -1,0 +1,53 @@
+name: Install
+
+# Installs the published package with PIE, the way users do, from this
+# repository (so it works before and after Packagist lists it), and
+# checks that PHP loads the extension. Runs after each release and on
+# demand.
+on:
+  release:
+    types: [published]
+  workflow_run:
+    workflows: [Release]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      constraint:
+        description: "Version constraint to install"
+        required: false
+        default: "*"
+
+permissions:
+  contents: read
+
+jobs:
+  pie-install:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    name: PHP ${{ matrix.php }}, ${{ matrix.arch }}, ${{ matrix.libc }}
+    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-24.04-arm' || 'ubuntu-24.04' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ["8.2", "8.5"]
+        arch: [x86_64, arm64]
+        libc: [glibc, musl]
+    steps:
+      - name: pie install, then load
+        run: |
+          image="php:${{ matrix.php }}-cli-${{ matrix.libc == 'musl' && 'alpine' || 'bookworm' }}"
+          docker run --rm -e CONSTRAINT -e GITHUB_REPOSITORY "$image" sh -euc '
+            if command -v apk >/dev/null; then apk add --no-cache curl git unzip >/dev/null;
+            else apt-get update -qq && apt-get install -y -qq curl git unzip >/dev/null; fi
+            curl -sSfL -o /usr/local/bin/pie https://github.com/php/pie/releases/latest/download/pie.phar
+            chmod +x /usr/local/bin/pie
+            pie --version
+            pie repository:add vcs "https://github.com/$GITHUB_REPOSITORY"
+            pie install --no-interaction "$GITHUB_REPOSITORY:$CONSTRAINT"
+            php -m | grep -x infinispan
+            php -r "
+              try { new Infinispan\\Client([\"servers\" => \"127.0.0.1:1\", \"timeout\" => 1]); exit(1); }
+              catch (Infinispan\\ConnectionException \$e) { echo \"loaded via PIE on PHP \", PHP_VERSION, \"\\n\"; }
+            "
+          '
+        env:
+          CONSTRAINT: ${{ inputs.constraint || '*' }}
