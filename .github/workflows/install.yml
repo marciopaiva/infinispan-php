@@ -35,7 +35,11 @@ jobs:
       - name: pie install, then load
         run: |
           image="php:${{ matrix.php }}-cli-${{ matrix.libc == 'musl' && 'alpine' || 'bookworm' }}"
-          docker run --rm -e CONSTRAINT -e GITHUB_REPOSITORY "$image" sh -euc '
+          # The token keeps Composer on GitHub's API instead of falling
+          # back to a git clone over ssh when anonymous calls are limited.
+          docker run --rm -e CONSTRAINT -e GITHUB_REPOSITORY \
+            -e COMPOSER_AUTH="{\"github-oauth\": {\"github.com\": \"$GH_TOKEN\"}}" \
+            "$image" sh -euc '
             if command -v apk >/dev/null; then apk add --no-cache curl git unzip >/dev/null;
             else apt-get update -qq && apt-get install -y -qq curl git unzip >/dev/null; fi
             curl -sSfL -o /usr/local/bin/pie https://github.com/php/pie/releases/latest/download/pie.phar
@@ -43,7 +47,13 @@ jobs:
             pie --version
             pie repository:add vcs "https://github.com/$GITHUB_REPOSITORY"
             pie install --no-interaction "$GITHUB_REPOSITORY:$CONSTRAINT"
-            php -m | grep -x infinispan
+            so="$(php -r "echo ini_get(\"extension_dir\");")/infinispan.so"
+            if ! php -m | grep -qx infinispan; then
+              echo "PHP did not load $so:"
+              php -d "extension=$so" -m 2>&1 | head -5
+              ldd "$so" || true
+              exit 1
+            fi
             php -r "
               try { new Infinispan\\Client([\"servers\" => \"127.0.0.1:1\", \"timeout\" => 1]); exit(1); }
               catch (Infinispan\\ConnectionException \$e) { echo \"loaded via PIE on PHP \", PHP_VERSION, \"\\n\"; }
@@ -51,3 +61,4 @@ jobs:
           '
         env:
           CONSTRAINT: ${{ inputs.constraint || '*' }}
+          GH_TOKEN: ${{ github.token }}
