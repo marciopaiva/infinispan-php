@@ -1,16 +1,20 @@
 name: Release
 
-# On a tag vX.Y.Z, builds the extension from the source repository's tag
+# On a tag X.Y.Z, builds the extension from the source repository's tag
 # php-ext-vX.Y.Z for every supported PHP version, CPU and libc, and
-# attaches the binaries to this repository's release vX.Y.Z, named as
+# attaches the binaries to this repository's release X.Y.Z, named as
 # PIE's pre-packaged-binary method looks for them.
+#
+# Tags here carry no "v": PIE puts the version exactly as the tag spells
+# it into the asset name it looks for, and the binaries are named after
+# the bare version in php-ext/Cargo.toml.
 on:
   push:
-    tags: ["v*"]
+    tags: ["[0-9]*"]
   workflow_dispatch:
     inputs:
       tag:
-        description: "Existing tag to build and release, e.g. v0.1.0"
+        description: "Existing tag to build and release, e.g. 0.1.0"
         required: true
 
 permissions:
@@ -29,9 +33,9 @@ jobs:
       - id: tag
         run: |
           tag="${INPUT_TAG:-$GITHUB_REF_NAME}"
-          case "$tag" in v[0-9]*) ;; *) echo "not a version tag: $tag" >&2; exit 1 ;; esac
+          case "$tag" in [0-9]*.[0-9]*.[0-9]*) ;; *) echo "not a version tag (X.Y.Z, no v): $tag" >&2; exit 1 ;; esac
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
-          echo "version=${tag#v}" >> "$GITHUB_OUTPUT"
+          echo "version=$tag" >> "$GITHUB_OUTPUT"
         env:
           INPUT_TAG: ${{ inputs.tag }}
 
@@ -92,7 +96,7 @@ jobs:
         run: |
           if ! gh release view "$TAG" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             gh release create "$TAG" -R "$GITHUB_REPOSITORY" --verify-tag --title "$TAG" \
-              --notes "Built from $SOURCE_REPOSITORY at php-ext-$TAG. See its php-ext/CHANGELOG.md."
+              --notes "Built from $SOURCE_REPOSITORY at php-ext-v$TAG. See its php-ext/CHANGELOG.md."
           fi
           gh release upload "$TAG" -R "$GITHUB_REPOSITORY" --clobber dist/*.zip
         env:
