@@ -1,0 +1,22 @@
+{
+    "name": "marciopaiva/infinispan-php",
+    "type": "php-ext",
+    "description": "A PHP extension for Infinispan and Red Hat Data Grid over Hot Rod, their binary protocol. Built in Rust.",
+    "keywords": ["infinispan", "data grid", "hot rod", "cache", "extension"],
+    "homepage": "https://github.com/marciopaiva/infinispan-hotrod-rs/tree/main/php-ext",
+    "license": ["MIT", "Apache-2.0"],
+    "support": {
+        "issues": "https://github.com/marciopaiva/infinispan-hotrod-rs/issues",
+        "source": "https://github.com/marciopaiva/infinispan-hotrod-rs/tree/main/php-ext"
+    },
+    "require": {
+        "php": ">=8.2 <8.6"
+    },
+    "php-ext": {
+        "extension-name": "infinispan",
+        "support-zts": false,
+        "support-nts": true,
+        "os-families": ["linux"],
+        "download-url-method": ["pre-packaged-binary"]
+    }
+}

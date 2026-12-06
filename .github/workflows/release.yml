@@ -1,0 +1,100 @@
+name: Release
+
+# On a tag vX.Y.Z, builds the extension from the source repository's tag
+# php-ext-vX.Y.Z for every supported PHP version, CPU and libc, and
+# attaches the binaries to this repository's release vX.Y.Z, named as
+# PIE's pre-packaged-binary method looks for them.
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Existing tag to build and release, e.g. v0.1.0"
+        required: true
+
+permissions:
+  contents: read
+
+env:
+  SOURCE_REPOSITORY: marciopaiva/infinispan-hotrod-rs
+
+jobs:
+  version:
+    runs-on: ubuntu-24.04
+    outputs:
+      tag: ${{ steps.tag.outputs.tag }}
+      version: ${{ steps.tag.outputs.version }}
+    steps:
+      - id: tag
+        run: |
+          tag="${INPUT_TAG:-$GITHUB_REF_NAME}"
+          case "$tag" in v[0-9]*) ;; *) echo "not a version tag: $tag" >&2; exit 1 ;; esac
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "version=${tag#v}" >> "$GITHUB_OUTPUT"
+        env:
+          INPUT_TAG: ${{ inputs.tag }}
+
+  build:
+    needs: version
+    name: PHP ${{ matrix.php }}, ${{ matrix.arch }}, ${{ matrix.libc }}
+    runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-24.04-arm' || 'ubuntu-24.04' }}
+    strategy:
+      fail-fast: true
+      matrix:
+        php: ["8.2", "8.3", "8.4", "8.5"]
+        arch: [x86_64, arm64]
+        libc: [glibc, musl]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ env.SOURCE_REPOSITORY }}
+          ref: php-ext-v${{ needs.version.outputs.version }}
+
+      - name: The source version matches the tag
+        run: |
+          source_version=$(sed -n 's/^version = "\(.*\)"/\1/p' php-ext/Cargo.toml | head -n1)
+          test "$source_version" = "$VERSION" || {
+            echo "php-ext/Cargo.toml says $source_version, the tag says $VERSION" >&2
+            exit 1
+          }
+        env:
+          VERSION: ${{ needs.version.outputs.version }}
+
+      - name: Build, load and package
+        run: |
+          image="php:${{ matrix.php }}-cli-${{ matrix.libc == 'musl' && 'alpine' || 'bookworm' }}"
+          docker run --rm -v "$PWD:/src" -w /src "$image" sh php-ext/ci/build-binary.sh
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: php${{ matrix.php }}-${{ matrix.arch }}-${{ matrix.libc }}
+          path: dist/*.zip
+          if-no-files-found: error
+
+  release:
+    needs: [version, build]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: Check the binaries
+        run: |
+          ls -l dist
+          test "$(ls dist/*.zip | wc -l)" -eq 16
+
+      - name: Create or update the release
+        run: |
+          if ! gh release view "$TAG" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release create "$TAG" -R "$GITHUB_REPOSITORY" --verify-tag --title "$TAG" \
+              --notes "Built from $SOURCE_REPOSITORY at php-ext-$TAG. See its php-ext/CHANGELOG.md."
+          fi
+          gh release upload "$TAG" -R "$GITHUB_REPOSITORY" --clobber dist/*.zip
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.version.outputs.tag }}

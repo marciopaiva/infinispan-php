@@ -1,0 +1,58 @@
+# infinispan-php
+
+The [PIE](https://github.com/php/pie) package for the `infinispan` PHP
+extension, a client for [Infinispan](https://infinispan.org) and Red Hat
+Data Grid over Hot Rod, their binary protocol.
+
+The extension is written in Rust. Its source, documentation and issue
+tracker live in
+[marciopaiva/infinispan-hotrod-rs](https://github.com/marciopaiva/infinispan-hotrod-rs/tree/main/php-ext).
+This repository only holds the package definition and the workflow that
+attaches prebuilt binaries to each release.
+
+**Status: 0.1, pre-release.**
+
+## Install
+
+```sh
+pie install marciopaiva/infinispan-php
+```
+
+PIE 1.6.0 or newer picks the binary for your PHP version, CPU and libc
+from the release. Binaries exist for:
+
+- PHP 8.2, 8.3, 8.4 and 8.5, non-thread-safe builds (the PHP-FPM default);
+- Linux on x86_64 and arm64;
+- glibc 2.36 or newer (Debian 12, Ubuntu 24.04 and later) and musl
+  (Alpine).
+
+The extension cannot be built from source by PIE (`pie build`). To build
+it yourself, see the
+[source repository](https://github.com/marciopaiva/infinispan-hotrod-rs/tree/main/php-ext#build-and-install).
+
+## Use
+
+```php
+$cache = (new Infinispan\Client([
+    'servers' => ['cache-1.example.com:11222'],
+    'username' => 'app',
+    'password' => 'secret',
+]))->cache('sessions');
+
+$cache->put('user:42', serialize($user), 300);
+```
+
+The full API, options and limits are in the
+[extension's README](https://github.com/marciopaiva/infinispan-hotrod-rs/tree/main/php-ext#usage).
+
+## Releasing
+
+1. In the source repository, set `php-ext/Cargo.toml` to the new version
+   and tag that commit `php-ext-vX.Y.Z`.
+2. Here, push the tag `vX.Y.Z`. The Release workflow builds the 16
+   binaries from that source tag and attaches them to the release
+   `vX.Y.Z`.
+
+## License
+
+MIT or Apache-2.0, at your option.
