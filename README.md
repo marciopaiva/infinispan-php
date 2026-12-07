@@ -1,5 +1,11 @@
 # infinispan-php
 
+[![Release](https://github.com/marciopaiva/infinispan-php/actions/workflows/release.yml/badge.svg)](https://github.com/marciopaiva/infinispan-php/actions/workflows/release.yml)
+[![Install](https://github.com/marciopaiva/infinispan-php/actions/workflows/install.yml/badge.svg)](https://github.com/marciopaiva/infinispan-php/actions/workflows/install.yml)
+[![Packagist](https://img.shields.io/packagist/v/marciopaiva/infinispan-php.svg)](https://packagist.org/packages/marciopaiva/infinispan-php)
+[![PHP](https://img.shields.io/packagist/dependency-v/marciopaiva/infinispan-php/php.svg)](https://packagist.org/packages/marciopaiva/infinispan-php)
+[![License](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue.svg)](#license)
+
 The [PIE](https://github.com/php/pie) package for the `infinispan` PHP
 extension, a client for [Infinispan](https://infinispan.org) and Red Hat
 Data Grid over Hot Rod, their binary protocol.
