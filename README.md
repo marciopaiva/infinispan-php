@@ -16,7 +16,9 @@ tracker live in
 This repository only holds the package definition and the workflow that
 attaches prebuilt binaries to each release.
 
-**Status: 0.1, pre-release.**
+**Status: 0.5, pre-release.** The extension covers the Hot Rod client's
+features apart from server-side listener filters and converters. Its
+API may still change before 1.0.
 
 ## Install
 
