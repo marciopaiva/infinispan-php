@@ -29,7 +29,8 @@ pie install marciopaiva/infinispan-php
 PIE 1.6.0 or newer picks the binary for your PHP version, CPU and libc
 from the release. Binaries exist for:
 
-- PHP 8.2, 8.3, 8.4 and 8.5, non-thread-safe builds (the PHP-FPM default);
+- PHP 8.2, 8.3, 8.4 and 8.5, non-thread-safe (the PHP-FPM default) and
+  thread-safe (FrankenPHP) builds;
 - Linux on x86_64 and arm64;
 - glibc 2.36 or newer (Debian 12, Ubuntu 24.04 and later) and musl
   (Alpine).
@@ -59,7 +60,7 @@ The full API, options and limits are in the
    and tag that commit `php-ext-vX.Y.Z`.
 2. Here, push the tag `X.Y.Z`, without a `v`: PIE looks for assets
    named after the tag exactly as it is spelled. The Release workflow
-   builds the 16 binaries from the source tag and attaches them to the
+   builds the 32 binaries from the source tag and attaches them to the
    release `X.Y.Z`. The Install workflow then checks `pie install`.
    Its last job copies `php-ext/infinispan.stub.php` from the source tag
    to [marciopaiva/infinispan-stubs](https://github.com/marciopaiva/infinispan-stubs)
