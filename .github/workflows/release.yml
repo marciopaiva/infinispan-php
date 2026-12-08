@@ -102,3 +102,46 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ needs.version.outputs.tag }}
+
+  # Copies php-ext/infinispan.stub.php from the source tag to
+  # marciopaiva/infinispan-stubs and tags it with the same version, for
+  # IDEs and static analysis. Needs the secret STUBS_DEPLOY_KEY: the
+  # private half of a deploy key with write access to that repository.
+  # Safe to run again: it commits only a changed stub and tags only once.
+  stubs:
+    needs: [version, release]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ env.SOURCE_REPOSITORY }}
+          ref: php-ext-v${{ needs.version.outputs.version }}
+          path: source
+          sparse-checkout: php-ext/infinispan.stub.php
+          sparse-checkout-cone-mode: false
+
+      - uses: actions/checkout@v4
+        with:
+          repository: marciopaiva/infinispan-stubs
+          ssh-key: ${{ secrets.STUBS_DEPLOY_KEY }}
+          path: stubs
+          fetch-depth: 0
+
+      - name: Commit and tag the stub
+        working-directory: stubs
+        run: |
+          cp ../source/php-ext/infinispan.stub.php infinispan.stub.php
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if ! git diff --quiet; then
+            git commit -am "feat: stubs of the infinispan extension $VERSION"
+            git push origin HEAD:main
+          fi
+          if git rev-parse -q --verify "refs/tags/$VERSION" >/dev/null; then
+            echo "tag $VERSION already exists"
+          else
+            git tag -a "$VERSION" -m "infinispan extension stubs $VERSION"
+            git push origin "$VERSION"
+          fi
+        env:
+          VERSION: ${{ needs.version.outputs.version }}

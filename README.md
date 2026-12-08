@@ -61,6 +61,9 @@ The full API, options and limits are in the
    named after the tag exactly as it is spelled. The Release workflow
    builds the 16 binaries from the source tag and attaches them to the
    release `X.Y.Z`. The Install workflow then checks `pie install`.
+   Its last job copies `php-ext/infinispan.stub.php` from the source tag
+   to [marciopaiva/infinispan-stubs](https://github.com/marciopaiva/infinispan-stubs)
+   and tags it `X.Y.Z` there, using the secret `STUBS_DEPLOY_KEY`.
 
 ## License
 
