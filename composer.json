@@ -14,7 +14,7 @@
     },
     "php-ext": {
         "extension-name": "infinispan",
-        "support-zts": false,
+        "support-zts": true,
         "support-nts": true,
         "os-families": ["linux"],
         "download-url-method": ["pre-packaged-binary"]

@@ -1,8 +1,8 @@
 name: Release
 
 # On a tag X.Y.Z, builds the extension from the source repository's tag
-# php-ext-vX.Y.Z for every supported PHP version, CPU and libc, and
-# attaches the binaries to this repository's release X.Y.Z, named as
+# php-ext-vX.Y.Z for every supported PHP version, CPU, libc and
+# thread-safety mode, and attaches the binaries to this repository's release X.Y.Z, named as
 # PIE's pre-packaged-binary method looks for them.
 #
 # Tags here carry no "v": PIE puts the version exactly as the tag spells
@@ -41,7 +41,7 @@ jobs:
 
   build:
     needs: version
-    name: PHP ${{ matrix.php }}, ${{ matrix.arch }}, ${{ matrix.libc }}
+    name: PHP ${{ matrix.php }}, ${{ matrix.arch }}, ${{ matrix.libc }}, ${{ matrix.ts }}
     runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-24.04-arm' || 'ubuntu-24.04' }}
     strategy:
       fail-fast: true
@@ -49,6 +49,7 @@ jobs:
         php: ["8.2", "8.3", "8.4", "8.5"]
         arch: [x86_64, arm64]
         libc: [glibc, musl]
+        ts: [nts, zts]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -67,12 +68,12 @@ jobs:
 
       - name: Build, load and package
         run: |
-          image="php:${{ matrix.php }}-cli-${{ matrix.libc == 'musl' && 'alpine' || 'bookworm' }}"
+          image="php:${{ matrix.php }}-${{ matrix.ts == 'zts' && 'zts' || 'cli' }}-${{ matrix.libc == 'musl' && 'alpine' || 'bookworm' }}"
           docker run --rm -v "$PWD:/src" -w /src "$image" sh php-ext/ci/build-binary.sh
 
       - uses: actions/upload-artifact@v4
         with:
-          name: php${{ matrix.php }}-${{ matrix.arch }}-${{ matrix.libc }}
+          name: php${{ matrix.php }}-${{ matrix.arch }}-${{ matrix.libc }}-${{ matrix.ts }}
           path: dist/*.zip
           if-no-files-found: error
 
@@ -90,7 +91,8 @@ jobs:
       - name: Check the binaries
         run: |
           ls -l dist
-          test "$(ls dist/*.zip | wc -l)" -eq 16
+          test "$(ls dist/*-nts.zip | wc -l)" -eq 16
+          test "$(ls dist/*-zts.zip | wc -l)" -eq 16
 
       - name: Create or update the release
         run: |

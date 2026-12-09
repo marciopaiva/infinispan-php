@@ -1,7 +1,9 @@
 name: Install
 
 # Installs the published package with PIE from Packagist, the way users
-# do, and checks that PHP loads the extension. Runs after each release and on
+# do, and checks that PHP loads the extension: on the official images,
+# non-thread-safe and thread-safe, and on FrankenPHP's image, where most
+# thread-safe users start. Runs after each release and on
 # demand.
 on:
   release:
@@ -22,7 +24,7 @@ permissions:
 jobs:
   pie-install:
     if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
-    name: PHP ${{ matrix.php }}, ${{ matrix.arch }}, ${{ matrix.libc }}
+    name: PHP ${{ matrix.php }}, ${{ matrix.arch }}, ${{ matrix.libc }}, ${{ matrix.ts }}
     runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-24.04-arm' || 'ubuntu-24.04' }}
     strategy:
       fail-fast: false
@@ -30,10 +32,20 @@ jobs:
         php: ["8.2", "8.5"]
         arch: [x86_64, arm64]
         libc: [glibc, musl]
+        ts: [nts, zts]
+        include:
+          - { php: "8.5", arch: x86_64, libc: glibc, ts: frankenphp }
+          - { php: "8.5", arch: x86_64, libc: musl, ts: frankenphp }
+          - { php: "8.5", arch: arm64, libc: glibc, ts: frankenphp }
+          - { php: "8.5", arch: arm64, libc: musl, ts: frankenphp }
     steps:
       - name: pie install, then load
         run: |
-          image="php:${{ matrix.php }}-cli-${{ matrix.libc == 'musl' && 'alpine' || 'bookworm' }}"
+          case "${{ matrix.ts }}" in
+            nts) image="php:${{ matrix.php }}-cli-${{ matrix.libc == 'musl' && 'alpine' || 'bookworm' }}" ;;
+            zts) image="php:${{ matrix.php }}-zts-${{ matrix.libc == 'musl' && 'alpine' || 'bookworm' }}" ;;
+            frankenphp) image="dunglas/frankenphp:1-php${{ matrix.php }}${{ matrix.libc == 'musl' && '-alpine' || '' }}" ;;
+          esac
           # The token keeps Composer on GitHub's API instead of falling
           # back to a git clone over ssh when anonymous calls are limited.
           docker run --rm -e CONSTRAINT -e GITHUB_REPOSITORY \
