@@ -69,6 +69,13 @@ The full API, options and limits are in the
    to [marciopaiva/infinispan-stubs](https://github.com/marciopaiva/infinispan-stubs)
    and tags it `X.Y.Z` there, using the secret `STUBS_DEPLOY_KEY`.
 
+## Questions and bug reports
+
+Ask questions in the
+[Discussions](https://github.com/marciopaiva/infinispan-hotrod-rs/discussions)
+of the source repository, shared by every Infinispan package here.
+Report bugs in this package as [issues](https://github.com/marciopaiva/infinispan-php/issues).
+
 ## License
 
 MIT or Apache-2.0, at your option.
