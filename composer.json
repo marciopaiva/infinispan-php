@@ -5,6 +5,12 @@
     "keywords": ["infinispan", "data grid", "hot rod", "cache", "extension"],
     "homepage": "https://github.com/marciopaiva/infinispan-hotrod-rs/tree/main/php-ext",
     "license": ["MIT", "Apache-2.0"],
+    "authors": [
+        {
+            "name": "Marcio Paiva Barbosa",
+            "homepage": "https://github.com/marciopaiva"
+        }
+    ],
     "support": {
         "issues": "https://github.com/marciopaiva/infinispan-hotrod-rs/issues",
         "source": "https://github.com/marciopaiva/infinispan-hotrod-rs/tree/main/php-ext"
