@@ -30,9 +30,9 @@ PIE 1.6.0 or newer picks the binary for your PHP version, CPU and libc
 from the release. Binaries exist for:
 
 - PHP 8.2, 8.3, 8.4 and 8.5;
-- Linux on x86_64 and arm64, with glibc 2.36 or newer (Debian 12,
-  Ubuntu 24.04 and later) or musl (Alpine), non-thread-safe (the
-  PHP-FPM default) and thread-safe (FrankenPHP);
+- Linux on x86_64 and arm64, with glibc 2.28 or newer (RHEL 8 and
+  its rebuilds, Debian 11, Ubuntu 20.04 and later) or musl (Alpine),
+  non-thread-safe (the PHP-FPM default) and thread-safe (FrankenPHP);
 - macOS 12 or newer on Apple Silicon and Intel, non-thread-safe, for
   PHP from Homebrew or `setup-php`. PIE needs the Xcode Command Line
   Tools (`xcode-select --install`) to recognize macOS. Herd's PHP
