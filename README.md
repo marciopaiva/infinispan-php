@@ -29,11 +29,14 @@ pie install marciopaiva/infinispan-php
 PIE 1.6.0 or newer picks the binary for your PHP version, CPU and libc
 from the release. Binaries exist for:
 
-- PHP 8.2, 8.3, 8.4 and 8.5, non-thread-safe (the PHP-FPM default) and
-  thread-safe (FrankenPHP) builds;
-- Linux on x86_64 and arm64;
-- glibc 2.36 or newer (Debian 12, Ubuntu 24.04 and later) and musl
-  (Alpine).
+- PHP 8.2, 8.3, 8.4 and 8.5;
+- Linux on x86_64 and arm64, with glibc 2.36 or newer (Debian 12,
+  Ubuntu 24.04 and later) or musl (Alpine), non-thread-safe (the
+  PHP-FPM default) and thread-safe (FrankenPHP);
+- macOS 12 or newer on Apple Silicon and Intel, non-thread-safe, for
+  PHP from Homebrew or `setup-php`. PIE needs the Xcode Command Line
+  Tools (`xcode-select --install`) to recognize macOS. Herd's PHP
+  should load the same binary, but CI does not test it.
 
 The extension cannot be built from source by PIE (`pie build`). To build
 it yourself, see the
@@ -60,7 +63,7 @@ The full API, options and limits are in the
    and tag that commit `php-ext-vX.Y.Z`.
 2. Here, push the tag `X.Y.Z`, without a `v`: PIE looks for assets
    named after the tag exactly as it is spelled. The Release workflow
-   builds the 32 binaries from the source tag and attaches them to the
+   builds the 40 binaries from the source tag and attaches them to the
    release `X.Y.Z`. The Install workflow then checks `pie install`.
    Its last job copies `php-ext/infinispan.stub.php` from the source tag
    to [marciopaiva/infinispan-stubs](https://github.com/marciopaiva/infinispan-stubs)

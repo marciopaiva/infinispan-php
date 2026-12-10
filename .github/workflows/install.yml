@@ -2,9 +2,9 @@ name: Install
 
 # Installs the published package with PIE from Packagist, the way users
 # do, and checks that PHP loads the extension: on the official images,
-# non-thread-safe and thread-safe, and on FrankenPHP's image, where most
-# thread-safe users start. Runs after each release and on
-# demand.
+# non-thread-safe and thread-safe, on FrankenPHP's image, where most
+# thread-safe users start, and on macOS with PHP from setup-php. Runs
+# after each release and on demand.
 on:
   release:
     types: [published]
@@ -72,3 +72,42 @@ jobs:
         env:
           CONSTRAINT: ${{ inputs.constraint || '*' }}
           GH_TOKEN: ${{ github.token }}
+
+  pie-install-macos:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    name: PHP ${{ matrix.php }}, ${{ matrix.arch }}, macOS, nts
+    runs-on: ${{ matrix.arch == 'arm64' && 'macos-15' || 'macos-15-intel' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ["8.2", "8.5"]
+        arch: [arm64, x86_64]
+    steps:
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          tools: none
+          coverage: none
+
+      # PIE finds the macOS binary only with otool, from the Xcode
+      # Command Line Tools, which the runner has.
+      - name: pie install, then load
+        run: |
+          curl -sSfL -o "$RUNNER_TEMP/pie" https://github.com/php/pie/releases/latest/download/pie.phar
+          chmod +x "$RUNNER_TEMP/pie"
+          "$RUNNER_TEMP/pie" --version
+          "$RUNNER_TEMP/pie" install --no-interaction "$GITHUB_REPOSITORY:$CONSTRAINT"
+          if ! php -m | grep -qx infinispan; then
+            so="$(php -r 'echo ini_get("extension_dir");')/infinispan.so"
+            echo "PHP did not load $so:"
+            php -d "extension=$so" -m 2>&1 | head -5
+            otool -L "$so" || true
+            exit 1
+          fi
+          php -r '
+            try { new Infinispan\Client(["servers" => "127.0.0.1:1", "timeout" => 1]); exit(1); }
+            catch (Infinispan\ConnectionException $e) { echo "loaded via PIE on PHP ", PHP_VERSION, ", ", PHP_OS, "\n"; }
+          '
+        env:
+          CONSTRAINT: ${{ inputs.constraint || '*' }}
+          COMPOSER_AUTH: '{"github-oauth": {"github.com": "${{ github.token }}"}}'

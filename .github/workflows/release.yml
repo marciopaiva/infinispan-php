@@ -2,8 +2,10 @@ name: Release
 
 # On a tag X.Y.Z, builds the extension from the source repository's tag
 # php-ext-vX.Y.Z for every supported PHP version, CPU, libc and
-# thread-safety mode, and attaches the binaries to this repository's release X.Y.Z, named as
-# PIE's pre-packaged-binary method looks for them.
+# thread-safety mode, and attaches the binaries to this repository's
+# release X.Y.Z, named as PIE's pre-packaged-binary method looks for them.
+# The macOS builds run on the runner itself, with PHP from setup-php
+# (ADR 0035 in the source repository).
 #
 # Tags here carry no "v": PIE puts the version exactly as the tag spells
 # it into the asset name it looks for, and the binaries are named after
@@ -77,8 +79,50 @@ jobs:
           path: dist/*.zip
           if-no-files-found: error
 
+  macos:
+    needs: version
+    name: PHP ${{ matrix.php }}, ${{ matrix.arch }}, macOS, nts
+    runs-on: ${{ matrix.arch == 'arm64' && 'macos-15' || 'macos-15-intel' }}
+    strategy:
+      fail-fast: true
+      matrix:
+        php: ["8.2", "8.3", "8.4", "8.5"]
+        arch: [arm64, x86_64]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ env.SOURCE_REPOSITORY }}
+          ref: php-ext-v${{ needs.version.outputs.version }}
+
+      - name: The source version matches the tag
+        run: |
+          source_version=$(sed -n 's/^version = "\(.*\)"/\1/p' php-ext/Cargo.toml | head -n1)
+          test "$source_version" = "$VERSION" || {
+            echo "php-ext/Cargo.toml says $source_version, the tag says $VERSION" >&2
+            exit 1
+          }
+        env:
+          VERSION: ${{ needs.version.outputs.version }}
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          tools: none
+          coverage: none
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - name: Build, load and package
+        run: sh php-ext/ci/build-binary.sh
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: php${{ matrix.php }}-${{ matrix.arch }}-darwin-nts
+          path: dist/*.zip
+          if-no-files-found: error
+
   release:
-    needs: [version, build]
+    needs: [version, build, macos]
     runs-on: ubuntu-24.04
     permissions:
       contents: write
@@ -91,8 +135,9 @@ jobs:
       - name: Check the binaries
         run: |
           ls -l dist
-          test "$(ls dist/*-nts.zip | wc -l)" -eq 16
-          test "$(ls dist/*-zts.zip | wc -l)" -eq 16
+          test "$(ls dist/*-linux-*-nts.zip | wc -l)" -eq 16
+          test "$(ls dist/*-linux-*-zts.zip | wc -l)" -eq 16
+          test "$(ls dist/*-darwin-bsdlibc-nts.zip | wc -l)" -eq 8
 
       - name: Create or update the release
         run: |
