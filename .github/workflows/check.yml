@@ -51,7 +51,7 @@ jobs:
         run: |
           curl -sSfL -o "$RUNNER_TEMP/pie" https://github.com/php/pie/releases/latest/download/pie.phar
           chmod +x "$RUNNER_TEMP/pie"
-          "$RUNNER_TEMP/pie" install --no-interaction marciopaiva/infinispan-php
+          sudo -E "$RUNNER_TEMP/pie" install --no-interaction marciopaiva/infinispan-php
           php -m | grep -qx infinispan
         env:
           # Keeps Composer on GitHub's API instead of an anonymous clone.
