@@ -1,0 +1,35 @@
+== Cache Administration
+
+`$client->admin()` returns an `Infinispan\Admin`, for setting up caches from code instead of the server configuration:
+
+[source,php,options="nowrap"]
+----
+include::{examples}/features.php[tag=administration,indent=0]
+----
+
+[%header,cols="2,3"]
+|===
+| Method | Does
+
+| `cacheNames()`
+| Lists the caches.
+
+| `createCache($name, template:, configuration:, volatile:)`
+| Creates a cache from a template name or from an XML, JSON or YAML configuration, exactly one of the two.
+Fails if the cache exists.
+
+| `getOrCreateCache(...)`
+| The same, but does nothing if the cache exists.
+
+| `removeCache($name)`
+| Removes a cache and its data from the cluster.
+
+| `reindex($name)`, `updateIndexSchema($name)`
+| Maintain the indexes of an indexed cache.
+
+| `createTemplate($name, $configuration, volatile:)`, `removeTemplate($name)`
+| Manage cache templates.
+|===
+
+A volatile cache or template is not kept in the server configuration, so it is gone after a restart.
+These calls need a user with the admin permission.

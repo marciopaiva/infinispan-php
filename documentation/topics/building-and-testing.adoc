@@ -1,0 +1,25 @@
+== Building and Testing
+
+=== Building from Source
+
+PIE cannot build the extension from source.
+To build it yourself, you need Rust 1.88 or later, `clang` and the PHP development headers.
+The source and the build steps are in the `php-ext` directory of {source_repo}.
+
+=== Tests
+
+The extension is tested in its source repository with `.phpt` tests, a forking CLI script and a PHP-FPM pool, against real servers from {brandname} 15.0 to 16.3.
+In this repository, the Install workflow checks that `pie install` loads each released binary.
+
+=== Documentation
+
+This guide is built with Asciidoctor:
+
+[source,shell]
+----
+ci/build-docs.sh
+----
+
+The HTML is written to `dist/docs`.
+`ci/build-docs.sh --zip` packages it as `dist/docs.zip`, which each release attaches.
+The examples are in `documentation/examples/`, and CI checks them with `php -l`.

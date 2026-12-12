@@ -150,6 +150,30 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ needs.version.outputs.tag }}
 
+  # Attaches the user guide to the release as docs.zip, as the Infinispan
+  # Go and .NET clients do. The guide is built from this repository at
+  # the release tag.
+  docs:
+    needs: [version, release]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.version.outputs.tag }}
+
+      - name: Install asciidoctor
+        run: sudo gem install asciidoctor -v 2.0.26 --no-document
+
+      - name: Build and attach the guide
+        run: |
+          ci/build-docs.sh --zip
+          gh release upload "$TAG" -R "$GITHUB_REPOSITORY" --clobber dist/docs.zip
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.version.outputs.tag }}
+
   # Copies php-ext/infinispan.stub.php from the source tag to
   # marciopaiva/infinispan-stubs and tags it with the same version, for
   # IDEs and static analysis. Needs the secret STUBS_DEPLOY_KEY: the

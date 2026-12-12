@@ -1,0 +1,18 @@
+== Transactions
+
+A transaction applies a group of writes together, or none of them.
+It needs a transactional cache, configured with `<transaction mode="NON_XA"/>`.
+
+Read and write through the `Infinispan\Transaction` that `transaction` passes to your callable:
+
+[source,php,options="nowrap"]
+----
+include::{examples}/features.php[tag=transaction,indent=0]
+----
+
+The writes are sent together when the callable returns.
+`transaction` returns `false` when the server rolled them back because a value the callable read changed meanwhile.
+None of the writes happened then, and the usual answer is to run the callable again.
+
+When the callable throws, nothing is written and the exception propagates.
+The `Transaction` only works inside its callable.

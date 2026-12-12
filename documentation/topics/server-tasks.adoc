@@ -1,0 +1,10 @@
+== Server Tasks
+
+`execute` runs a task deployed on the server, as a script or a Java class, by its name and with string parameters:
+
+[source,php,options="nowrap"]
+----
+include::{examples}/features.php[tag=tasks,indent=0]
+----
+
+The result comes back as a string; the task decides what it holds.

@@ -1,0 +1,37 @@
+== Queries
+
+Ickle queries find entries by the fields of their values.
+The values must be Protobuf messages, in a cache with the `application/x-protostream` encoding, and the server must know their schema.
+
+=== Running a Query
+
+Register the schema once, then query with named parameters:
+
+[source,php,options="nowrap"]
+----
+include::{examples}/features.php[tag=query,indent=0]
+----
+
+A query that selects whole entities returns each one in `rows` as its Protobuf bytes.
+Decode them with a Protobuf library, such as `google/protobuf`.
+`hit_count` is the number of matches, of which `rows` holds the page that `offset` and `limit` ask for.
+
+=== Projections
+
+A query that selects fields returns each row as a list of PHP values:
+
+[source,php,options="nowrap"]
+----
+include::{examples}/features.php[tag=projection,indent=0]
+----
+
+=== Delete Statements
+
+`executeStatement` runs a `DELETE` and returns how many entries it removed:
+
+[source,php,options="nowrap"]
+----
+include::{examples}/features.php[tag=statement,indent=0]
+----
+
+See link:{query_docs}[Querying {brandname} caches] for the Ickle language.

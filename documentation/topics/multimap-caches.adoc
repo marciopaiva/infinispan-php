@@ -1,0 +1,13 @@
+== Multimap Caches
+
+A multimap cache keeps a collection of values under each key.
+It is an ordinary cache on the server.
+
+[source,php,options="nowrap"]
+----
+include::{examples}/features.php[tag=multimap,indent=0]
+----
+
+`$client->multimap('name')` returns an `Infinispan\Multimap` with `get`, `getWithMetadata`, `put`, `remove`, `removeValue`, `containsKey`, `containsValue`, `containsEntry` and `size`.
+`put` adds one value; `remove` removes the key and all its values.
+`$client->multimap('name', duplicates: true)` keeps the same value more than once under a key.

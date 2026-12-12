@@ -1,0 +1,33 @@
+== Event Listeners
+
+=== Cache Events
+
+`listen` registers a listener on the server, which then pushes events about the cache to it:
+
+[source,php,options="nowrap"]
+----
+include::{examples}/features.php[tag=listener,indent=0]
+----
+
+A listener has a connection of its own and is meant for long-running workers: queue consumers, daemons, Octane or RoadRunner.
+`next` blocks the process for up to `timeout` seconds and returns `null` when nothing came.
+Under Swoole it blocks the whole worker, so keep the timeout short there.
+
+An event has `type`, `key`, `version` and `retried`.
+`type` is `created`, `modified`, `removed` or `expired`; `version` is `null` for the last two.
+Two more types can appear: `custom`, which only a server-side converter produces, and `unknown`, for an event kind newer than the extension.
+
+`events` limits the types the server sends.
+`existing: true` first reports every entry already in the cache as `created`.
+
+When the connection fails, `next` throws `ConnectionException`.
+Listen again then, knowing that the events in between are lost.
+
+=== Counter Events
+
+A counter has a listener too, with the old and new value and state of each change:
+
+[source,php,options="nowrap"]
+----
+include::{examples}/features.php[tag=counter-listener,indent=0]
+----

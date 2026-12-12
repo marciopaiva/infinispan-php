@@ -1,0 +1,86 @@
+== Cache Operations
+
+=== Basic Operations
+
+`$client->cache('name')` returns an `Infinispan\Cache`.
+Use it to put, get and remove entries:
+
+[source,php,options="nowrap"]
+----
+include::{examples}/cache-operations.php[tag=basic,indent=0]
+----
+
+`get` returns `null` for a key that does not exist.
+`remove` returns whether there was an entry to remove.
+Keys and values may hold any bytes.
+
+The cache also has `size`, the number of entries across the cluster; `clear`, which empties the whole cache; `ping`; and `getName`.
+
+=== Expiration
+
+Every write takes a `$ttl` in seconds, the lifespan of the entry:
+
+[source,php,options="nowrap"]
+----
+include::{examples}/cache-operations.php[tag=expiration,indent=0]
+----
+
+A `$ttl` of 0, the default, uses the lifespan the cache configuration sets.
+
+=== Conditional Operations
+
+Store an entry only if the key is free, or replace one only if it exists:
+
+[source,php,options="nowrap"]
+----
+include::{examples}/cache-operations.php[tag=conditional,indent=0]
+----
+
+Both return whether the write happened.
+`putIfAbsent` is one atomic operation on the server, which makes it a simple lock.
+
+=== Versioned Operations
+
+To change an entry only if no one else changed it since you read it, read it with `getWithVersion` and write with `replaceWithVersion`.
+When it returns `false`, someone wrote in between: read again and retry.
+
+[source,php,options="nowrap"]
+----
+include::{examples}/cache-operations.php[tag=versioned,indent=0]
+----
+
+`getWithVersion` returns `value`, `version`, and `ttl`, the seconds left before the entry expires, or 0 for none.
+Every write sets a new expiry, so pass that `ttl` back to keep the current one.
+`removeWithVersion` removes an entry under the same condition.
+
+`getWithMetadata` returns more about an entry: `created` and `last_used`, as Unix seconds, and `lifespan` and `max_idle`, in seconds.
+Each is `null` when the entry has none of its own.
+
+[source,php,options="nowrap"]
+----
+include::{examples}/cache-operations.php[tag=metadata,indent=0]
+----
+
+=== Bulk Operations
+
+Use `putMultiple` and `getMultiple` to move many entries in one call:
+
+[source,php,options="nowrap"]
+----
+include::{examples}/cache-operations.php[tag=bulk,indent=0]
+----
+
+`getMultiple` returns every requested key, with `null` for the ones it did not find.
+
+=== Streaming Large Values
+
+Use streams to write or read a value in chunks, without holding all of it in memory:
+
+[source,php,options="nowrap"]
+----
+include::{examples}/cache-operations.php[tag=streams,indent=0]
+----
+
+`putStream` stores the chunks an iterable yields, as they come, and stores nothing if the iterable throws.
+`getStream` hands the value to a callback in chunks, and returns whether the key exists.
+Both need {brandname} 15.1 or later.

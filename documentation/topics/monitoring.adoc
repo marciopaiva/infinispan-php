@@ -1,0 +1,14 @@
+== Monitoring
+
+The extension measures what each process does, and reports the connections it holds:
+
+[source,php,options="nowrap"]
+----
+include::{examples}/features.php[tag=statistics,indent=0]
+----
+
+`clientStatistics` counts the `hits`, `misses`, `stores` and `removes` of a cache, with their average times in milliseconds and `seconds_since_reset`, as this process measured them.
+`stats` returns the statistics the server keeps for the cache.
+
+`poolStatistics` lists the connection pools of a client: `address`, `cache`, `idle`, `checked_out` and `max`.
+`infinispan_process_info` reports what the current PHP thread holds: its runtime, persistent clients and connection count, and a `thread` number that tells the threads of FrankenPHP apart.

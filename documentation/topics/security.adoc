@@ -1,0 +1,69 @@
+== Security
+
+=== Authentication
+
+The client authenticates with SASL when you give it credentials.
+Choose the mechanism with `sasl_mechanism`, or give `oauth_token` for `OAUTHBEARER`:
+
+[source,php,options="nowrap"]
+----
+include::{examples}/connecting.php[tag=mechanisms,indent=0]
+----
+
+[%header,cols="1,3"]
+|===
+| Mechanism | Use it when
+
+| `SCRAM-SHA-512`
+| The usual choice and the default: the password never travels, and the server keeps a salted hash of it.
+
+| `DIGEST-SHA-256`
+| The server is configured for digest authentication.
+
+| `PLAIN`
+| The server checks passwords against an external store.
+Use it over TLS only: the password travels as is.
+
+| `OAUTHBEARER`
+| An OAuth 2.0 provider, such as Keycloak, issues tokens for the server.
+Give the token in `oauth_token`, instead of `username` and `password`; `sasl_mechanism` does not name it.
+|===
+
+Wrong credentials throw `Infinispan\AuthenticationException`.
+
+=== Encryption
+
+Set `tls` to `true` to encrypt every connection and trust the certificates the operating system trusts.
+Give an array to name the certificate authority or the server:
+
+[source,php,options="nowrap"]
+----
+include::{examples}/connecting.php[tag=tls,indent=0]
+----
+
+For mutual TLS, add the client certificate and key:
+
+[source,php,options="nowrap"]
+----
+include::{examples}/connecting.php[tag=mutual-tls,indent=0]
+----
+
+[%header,cols="1,3"]
+|===
+| Key | Meaning
+
+| `server_name`
+| The name the server certificate must carry.
+The host of the first server by default.
+
+| `ca_file`
+| A PEM file with the certificates to trust, instead of the system trust store.
+
+| `cert_file`, `key_file`
+| PEM files with the client certificate and its key, for mutual TLS.
+|===
+
+[IMPORTANT]
+====
+The extension always verifies certificates; there is no option to turn the check off.
+====
