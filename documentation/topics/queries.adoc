@@ -5,6 +5,13 @@ The values must be Protobuf messages, in a cache with the `application/x-protost
 
 === Running a Query
 
+The examples in this chapter query `Product` messages of this schema, saved as `shop.proto`:
+
+[source,protobuf,options="nowrap"]
+----
+include::{examples}/shop.proto[lines=2..-1]
+----
+
 Register the schema once, then query with named parameters:
 
 [source,php,options="nowrap"]
