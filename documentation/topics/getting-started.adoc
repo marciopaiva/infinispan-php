@@ -1,0 +1,85 @@
+== Getting Started
+
+=== About the Extension
+
+The `infinispan` extension is written in Rust, on the `hotrod-protocol` client, and speaks Hot Rod protocol 4.1 itself.
+It works with {brandname} Server 15.0 and later.
+
+The extension keeps its connections for the life of the PHP process.
+A PHP-FPM worker connects once and reuses the connections for every request it serves; on thread-safe PHP, such as FrankenPHP, each PHP thread does the same.
+The client sends each request to the node that owns the key, and fails over when a node goes away.
+
+Keys and values are strings of bytes.
+The extension does no serialization: use `serialize`, `igbinary` or JSON as you prefer.
+
+The source of the extension, and the decisions behind it, are in {source_repo}.
+
+=== Starting a Server
+
+Start one {brandname} Server on your machine to run the examples against.
+You need Docker or Podman, and `curl` to create a cache.
+
+Start the server with a user named `admin`:
+
+[source,shell,subs=attributes+]
+----
+docker run --name infinispan -p 11222:11222 \
+  -e USER="admin" -e PASS="password" \
+  {server_image}:{server_version}
+----
+
+Create a cache named `demo` through the REST API:
+
+[source,shell]
+----
+curl --digest -u admin:password -X POST \
+  -H "Content-Type: application/json" \
+  -d '{"distributed-cache":{"mode":"SYNC"}}' \
+  http://127.0.0.1:11222/rest/v2/caches/demo
+----
+
+See the link:{server_docs}[{brandname} Server Guide] for the other ways to run a server.
+
+=== Installation
+
+Install the extension with https://github.com/php/pie[PIE] 1.6.0 or later:
+
+[source,shell]
+----
+pie install marciopaiva/infinispan-php
+----
+
+PIE picks a prebuilt binary for your PHP version, CPU and C library.
+Binaries exist for:
+
+* PHP 8.2, 8.3, 8.4 and 8.5.
+* Linux on x86_64 and arm64, with glibc 2.28 or later or with musl, both non-thread-safe and thread-safe.
+* macOS 12 or later on Apple Silicon and Intel, non-thread-safe.
+PIE needs the Xcode Command Line Tools to recognize macOS.
+
+Check that PHP loads it:
+
+[source,shell]
+----
+php -m | grep infinispan
+----
+
+For IDEs and static analysis, add the stubs to your project:
+
+[source,shell]
+----
+composer require --dev marciopaiva/infinispan-stubs
+----
+
+PhpStorm and Intelephense index them from `vendor/`, and PHPStan picks them up through `phpstan/extension-installer`.
+
+=== Quick Start
+
+Connect to the server, put an entry in the `demo` cache, and read it back:
+
+[source,php,options="nowrap"]
+----
+include::{examples}/getting-started.php[tag=quick-start,indent=0]
+----
+
+The program prints `string(5) "world"`.

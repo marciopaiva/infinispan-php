@@ -13,8 +13,9 @@ Data Grid over Hot Rod, their binary protocol.
 The extension is written in Rust. Its source, documentation and issue
 tracker live in
 [marciopaiva/infinispan-hotrod-rs](https://github.com/marciopaiva/infinispan-hotrod-rs/tree/main/php-ext).
-This repository only holds the package definition and the workflow that
-attaches prebuilt binaries to each release.
+This repository holds the package definition, the workflow that
+attaches prebuilt binaries to each release, and the
+[user guide](documentation/index.adoc).
 
 **Status: pre-release.** The extension covers the Hot Rod client's
 features apart from server-side listener filters and converters. Its
@@ -54,8 +55,9 @@ $cache = (new Infinispan\Client([
 $cache->put('user:42', serialize($user), 300);
 ```
 
-The full API, options and limits are in the
-[extension's README](https://github.com/marciopaiva/infinispan-hotrod-rs/tree/main/php-ext#usage).
+The [user guide](documentation/index.adoc) covers each feature with
+examples, the client options, and the Laravel, Symfony and PSR
+packages. Each release also attaches it as HTML, in `docs.zip`.
 
 ## Releasing
 
@@ -68,6 +70,8 @@ The full API, options and limits are in the
    Its last job copies `php-ext/infinispan.stub.php` from the source tag
    to [marciopaiva/infinispan-stubs](https://github.com/marciopaiva/infinispan-stubs)
    and tags it `X.Y.Z` there, using the secret `STUBS_DEPLOY_KEY`.
+   Another job builds the user guide at the tag and attaches it as
+   `docs.zip`.
 
 ## Questions and bug reports
 

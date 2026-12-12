@@ -1,0 +1,12 @@
+== Iteration
+
+`iterate` walks every entry of a cache without knowing the keys:
+
+[source,php,options="nowrap"]
+----
+include::{examples}/features.php[tag=iteration,indent=0]
+----
+
+The entries come one batch per round trip.
+Each `foreach` starts a new pass.
+Entries written meanwhile may or may not be seen.

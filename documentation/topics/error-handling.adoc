@@ -1,0 +1,35 @@
+== Error Handling
+
+Every failure throws a subclass of `Infinispan\Exception`:
+
+[%header,cols="1,3"]
+|===
+| Exception | Thrown when
+
+| `ConnectionException`
+| No server can be reached, or a connection or TLS handshake fails.
+
+| `TimeoutException`
+| An operation does not finish within `timeout`.
+
+| `AuthenticationException`
+| The credentials are wrong, or the user lacks the permission.
+
+| `ServerException`
+| The server reports an error, such as a missing cache.
+
+| `CounterOutOfBoundsException`
+| An update would take a bounded counter across a bound.
+
+| `CounterNotFoundException`
+| A counter was never defined.
+|===
+
+A bad argument, such as an unknown option, throws `ValueError`.
+
+Catch the connection failures to keep serving when the cache is unreachable, and let the rest surface:
+
+[source,php,options="nowrap"]
+----
+include::{examples}/features.php[tag=errors,indent=0]
+----

@@ -1,0 +1,19 @@
+== Distributed Counters
+
+Counters are numbers the whole cluster shares.
+`$client->counters()` returns an `Infinispan\Counters`, which defines them and hands them out:
+
+[source,php,options="nowrap"]
+----
+include::{examples}/features.php[tag=counters,indent=0]
+----
+
+A strong counter is exact, and every update returns the new value: `value`, `addAndGet`, `incrementAndGet`, `decrementAndGet`, `compareAndSet`, `compareAndSwap`, `getAndSet`, `reset` and `remove`.
+A bounded one throws `CounterOutOfBoundsException` instead of crossing a bound.
+
+A weak counter is cheaper under contention, its value is eventually consistent, and its updates return nothing: `value`, `add`, `increment`, `decrement`, `reset` and `remove`.
+
+`defineStrong` and `defineWeak` return `false` when the counter already exists.
+`Counters` also has `isDefined`, `names`, `configuration` and `remove`.
+Removing a counter drops its value but keeps its definition, so the next use starts from the initial value again.
+Using a counter that was never defined throws `CounterNotFoundException`.

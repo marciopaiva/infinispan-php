@@ -1,0 +1,90 @@
+== Frameworks
+
+Three Composer packages wire the extension into the cache, session and lock services of PHP frameworks.
+Each needs the extension installed first.
+
+=== Laravel
+
+`marciopaiva/infinispan-laravel` provides a cache store, atomic locks and a session driver for Laravel 12 and 13.
+
+[source,shell]
+----
+composer require marciopaiva/infinispan-laravel
+----
+
+Point the drivers at the server in `.env`, then create the caches they use:
+
+[source,dotenv]
+----
+CACHE_STORE=infinispan
+SESSION_DRIVER=infinispan
+
+INFINISPAN_SERVERS=127.0.0.1:11222
+INFINISPAN_USERNAME=admin
+INFINISPAN_PASSWORD=password
+----
+
+[source,shell]
+----
+php artisan infinispan:caches
+----
+
+The https://github.com/marciopaiva/infinispan-laravel[package README] lists every variable, and covers Octane and moving from Redis.
+
+=== Symfony
+
+`marciopaiva/infinispan-symfony` provides a cache adapter, a session handler and a lock store for Symfony 7.4 and 8, with a bundle that wires them.
+
+[source,shell]
+----
+composer require marciopaiva/infinispan-symfony
+----
+
+Add `Infinispan\Symfony\InfinispanBundle::class => ['all' => true]` to `config/bundles.php`, then configure it in `config/packages/infinispan.yaml`:
+
+[source,yaml]
+----
+infinispan:
+    servers: '%env(INFINISPAN_SERVERS)%'
+    username: '%env(INFINISPAN_USERNAME)%'
+    password: '%env(INFINISPAN_PASSWORD)%'
+
+framework:
+    cache:
+        app: cache.adapter.infinispan
+    session:
+        handler_id: infinispan.session.handler
+----
+
+[source,shell]
+----
+php bin/console infinispan:caches
+----
+
+The bundle also makes its lock store the default `LockFactory`.
+The https://github.com/marciopaiva/infinispan-symfony[package README] lists every option, and covers worker mode and moving from Redis.
+
+=== PSR-6, PSR-16 and Sessions
+
+`marciopaiva/infinispan-psr` provides a PSR-16 cache, a PSR-6 cache pool and a PHP session handler, with no framework.
+It fits Slim, Mezzio, WordPress, Drupal, Doctrine or plain PHP.
+
+[source,shell]
+----
+composer require marciopaiva/infinispan-psr
+----
+
+Each class takes an `Infinispan\Cache`:
+
+[source,php]
+----
+$simple = new Infinispan\Psr\SimpleCache($client->cache('app'), prefix: 'shop:');
+$pool = new Infinispan\Psr\CacheItemPool($client->cache('app'), prefix: 'shop:');
+
+session_set_save_handler(
+    new Infinispan\Psr\SessionHandler($client->cache('sessions'), ttl: 3600),
+    true,
+);
+----
+
+The https://github.com/marciopaiva/infinispan-psr[package README] covers deferred items, allowed classes and the session options.
