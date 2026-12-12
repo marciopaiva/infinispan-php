@@ -14,8 +14,8 @@ The extension is written in Rust. Its source, documentation and issue
 tracker live in
 [marciopaiva/infinispan-hotrod-rs](https://github.com/marciopaiva/infinispan-hotrod-rs/tree/main/php-ext).
 This repository holds the package definition, the workflow that
-attaches prebuilt binaries to each release, and the
-[user guide](documentation/index.adoc).
+attaches prebuilt binaries to each release, and the source of the
+[user guide](https://marciopaiva.github.io/infinispan-php/).
 
 **Status: pre-release.** The extension covers the Hot Rod client's
 features apart from server-side listener filters and converters. Its
@@ -55,9 +55,9 @@ $cache = (new Infinispan\Client([
 $cache->put('user:42', serialize($user), 300);
 ```
 
-The [user guide](documentation/index.adoc) covers each feature with
-examples, the client options, and the Laravel, Symfony and PSR
-packages. Each release also attaches it as HTML, in `docs.zip`.
+The [user guide](https://marciopaiva.github.io/infinispan-php/) covers each feature with examples, the client
+options, and the Laravel, Symfony and PSR packages. Each release also
+attaches it as HTML, in `docs.zip`.
 
 ## Releasing
 
