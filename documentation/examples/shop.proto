@@ -1,0 +1,7 @@
+// The schema the query examples register (topics/queries.adoc).
+package shop;
+
+message Product {
+  optional string name = 1;
+  optional int32 price = 2;
+}

@@ -18,7 +18,7 @@ jobs:
 
   # The user guide (documentation/): any Asciidoctor warning, such as a
   # broken include of an example region, fails the build, and every
-  # example must be valid PHP.
+  # example must be valid PHP. The examples job below also runs them.
   docs:
     runs-on: ubuntu-24.04
     steps:
@@ -32,3 +32,30 @@ jobs:
 
       - name: Build the guide
         run: ci/build-docs.sh
+
+  # Runs the guide's examples against the server the guide starts, with
+  # the latest released extension installed the way the guide installs
+  # it, so an example that is valid PHP but fails against a real server
+  # fails here.
+  examples:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.4"
+          tools: none
+
+      - name: Install the extension
+        run: |
+          curl -sSfL -o "$RUNNER_TEMP/pie" https://github.com/php/pie/releases/latest/download/pie.phar
+          chmod +x "$RUNNER_TEMP/pie"
+          "$RUNNER_TEMP/pie" install --no-interaction marciopaiva/infinispan-php
+          php -m | grep -qx infinispan
+        env:
+          # Keeps Composer on GitHub's API instead of an anonymous clone.
+          COMPOSER_AUTH: '{"github-oauth": {"github.com": "${{ github.token }}"}}'
+
+      - name: Run the examples
+        run: ci/run-examples.sh
