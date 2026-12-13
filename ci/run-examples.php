@@ -95,7 +95,9 @@ run('query', function () use ($client, $examples) {
 });
 run('share-product', fn () => shareProduct($client->cache('products')));
 run('integer-keys', fn () => integerKeys($client->cache('products')));
+run('schema-errors', fn () => schemaErrors($client));
 run('query-products', fn () => queryProducts($client->cache('products')));
+run('continuous-query', fn () => continuousQuery($client->cache('products')));
 run('projection', fn () => projection($client->cache('products')));
 run('statement', fn () => statement($client->cache('products')));
 run('iteration', fn () => iteration($cache));

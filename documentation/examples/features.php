@@ -53,6 +53,15 @@ function query(Infinispan\Client $client, Infinispan\Cache $cache): void
     // end::query[]
 }
 
+function schemaErrors(Infinispan\Client $client): void
+{
+    // tag::schema-errors[]
+    foreach ($client->protoSchemaErrors() as $file => $reason) {
+        throw new RuntimeException("The server cannot use $file: $reason");
+    }
+    // end::schema-errors[]
+}
+
 function projection(Infinispan\Cache $cache): void
 {
     // tag::projection[]

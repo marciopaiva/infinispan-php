@@ -1,3 +1,4 @@
+[[event-listeners]]
 == Event Listeners
 
 === Cache Events
