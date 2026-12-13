@@ -6,7 +6,8 @@
 // example fails.
 //
 // Not run, only checked with php -l: the connection examples, which
-// connect to hosts and certificates that do not exist here, and the
+// connect to hosts and certificates that do not exist here (except the
+// basic intelligence one, which uses this server), and the
 // server task, which needs a task deployed on the server.
 
 $examples = dirname(__DIR__) . '/documentation/examples';
@@ -97,4 +98,5 @@ run('multimap', fn () => multimap($client));
 run('administration', fn () => administration($client));
 run('statistics', fn () => statistics($client, $cache));
 run('errors', fn () => errors($cache));
+run('basic-intelligence', fn () => basicIntelligence());
 exit($failed === 0 ? 0 : 1);
