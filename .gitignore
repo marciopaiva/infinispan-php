@@ -4,3 +4,5 @@
 /composer.lock
 /dist/
 ci/install/generated/
+documentation/examples/vendor/
+documentation/examples/composer.lock

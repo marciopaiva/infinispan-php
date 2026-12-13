@@ -21,6 +21,7 @@ include::{examples}/features.php[tag=query,indent=0]
 
 A query that selects whole entities returns each one in `rows` as its Protobuf bytes.
 Decode them with a Protobuf library, such as `google/protobuf`.
+The entities must be stored wrapped, the way the other clients store them; see <<protostream>>.
 `hit_count` is the number of matches, of which `rows` holds the page that `offset` and `limit` ask for.
 
 === Projections

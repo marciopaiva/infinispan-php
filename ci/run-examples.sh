@@ -5,7 +5,7 @@
 # cache named demo created through REST. The commands are those of the
 # guide, with the container detached; keep the two in step.
 #
-# Needs PHP with the extension loaded, and Docker.
+# Needs PHP with the extension loaded, Composer, and Docker.
 #
 # Usage:
 #   ci/run-examples.sh
@@ -38,4 +38,5 @@ curl --fail --silent --show-error --digest -u admin:password -X POST \
   -d '{"distributed-cache":{"mode":"SYNC"}}' \
   http://127.0.0.1:11222/rest/v2/caches/demo
 
+composer install --quiet --no-interaction --working-dir=documentation/examples
 php ci/run-examples.php

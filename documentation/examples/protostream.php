@@ -1,0 +1,63 @@
+<?php
+
+// Examples for the chapter on sharing data with other clients
+// (topics/protostream.adoc). Shop\Product is generated from shop.proto
+// by protoc into generated/; google/protobuf comes from Composer.
+
+use Infinispan\ProtoStream;
+use Shop\Product;
+
+function shareProduct(Infinispan\Cache $products): void
+{
+    // tag::put[]
+    $pen = (new Product())->setName('pen')->setPrice(3);
+
+    $products->put(
+        ProtoStream::wrapString('p1'),
+        ProtoStream::wrapMessage('shop.Product', $pen->serializeToString()),
+    );
+    // end::put[]
+
+    // tag::get[]
+    $stored = $products->get(ProtoStream::wrapString('p1'));
+    $value = ProtoStream::unwrap($stored);
+    // ['type' => 'message', 'type_name' => 'shop.Product', 'type_id' => null, 'message' => '...']
+    $product = new Product();
+    $product->mergeFromString($value['message']);
+    // end::get[]
+    if ($product->getName() !== 'pen') {
+        throw new RuntimeException('read back ' . $product->getName());
+    }
+}
+
+function integerKeys(Infinispan\Cache $products): void
+{
+    // tag::int-keys[]
+    $ink = ProtoStream::wrapMessage(
+        'shop.Product',
+        (new Product())->setName('ink')->setPrice(30)->serializeToString(),
+    );
+    $products->put(ProtoStream::wrapInt32(42), $ink);  // a Java Integer key
+
+    $products->get(ProtoStream::wrapInt32(42));        // the entry
+    $products->get(ProtoStream::wrapInt64(42));        // null: a Java Long key is another key
+    // end::int-keys[]
+    if ($products->get(ProtoStream::wrapInt64(42)) !== null) {
+        throw new RuntimeException('an int64 key found the int32 entry');
+    }
+}
+
+function queryProducts(Infinispan\Cache $products): void
+{
+    // tag::query[]
+    $result = $products->query('FROM shop.Product WHERE price < :max ORDER BY price', ['max' => 10]);
+    foreach ($result['rows'] as $bytes) {
+        $product = new Product();
+        $product->mergeFromString($bytes);
+        echo $product->getName(), ': ', $product->getPrice(), "\n";
+    }
+    // end::query[]
+    if (count($result['rows']) === 0) {
+        throw new RuntimeException('the query found nothing');
+    }
+}
