@@ -34,6 +34,8 @@ include::topics/event-listeners.adoc[]
 
 include::topics/queries.adoc[]
 
+include::topics/protostream.adoc[]
+
 include::topics/iteration.adoc[]
 
 include::topics/transactions.adoc[]

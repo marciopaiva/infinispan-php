@@ -14,6 +14,9 @@ $examples = dirname(__DIR__) . '/documentation/examples';
 require "$examples/cache-operations.php";
 require "$examples/features.php";
 require "$examples/connecting.php";
+require "$examples/protostream.php";
+// google/protobuf and the classes generated from shop.proto.
+require "$examples/vendor/autoload.php";
 
 $failed = 0;
 function run(string $name, callable $example): void
@@ -90,6 +93,9 @@ run('query', function () use ($client, $examples) {
     chdir($examples); // the example reads shop.proto from there
     query($client, $client->cache('products'));
 });
+run('share-product', fn () => shareProduct($client->cache('products')));
+run('integer-keys', fn () => integerKeys($client->cache('products')));
+run('query-products', fn () => queryProducts($client->cache('products')));
 run('projection', fn () => projection($client->cache('products')));
 run('statement', fn () => statement($client->cache('products')));
 run('iteration', fn () => iteration($cache));

@@ -45,7 +45,8 @@ jobs:
       - uses: shivammathur/setup-php@v2
         with:
           php-version: "8.4"
-          tools: none
+          # composer installs google/protobuf for the ProtoStream examples.
+          tools: composer
 
       - name: Install the extension
         run: |

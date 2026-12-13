@@ -1,0 +1,16 @@
+{
+    "name": "infinispan/guide-examples",
+    "description": "The user guide's examples. Not published.",
+    "type": "project",
+    "license": "Apache-2.0",
+    "require": {
+        "php": ">=8.2",
+        "google/protobuf": "^5.37"
+    },
+    "autoload": {
+        "psr-4": {
+            "Shop\\": "generated/Shop/",
+            "GPBMetadata\\": "generated/GPBMetadata/"
+        }
+    }
+}
