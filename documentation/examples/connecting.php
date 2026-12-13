@@ -104,3 +104,17 @@ function mutualTls(): Infinispan\Client
     // end::mutual-tls[]
     return $client;
 }
+
+function basicIntelligence(): Infinispan\Client
+{
+    // tag::basic-intelligence[]
+    $client = new Infinispan\Client([
+        'servers' => '127.0.0.1:11222',
+        'username' => 'admin',
+        'password' => 'password',
+        'intelligence' => 'basic',
+    ]);
+    $client->cache('demo')->put('greeting', 'hello');
+    // end::basic-intelligence[]
+    return $client;
+}

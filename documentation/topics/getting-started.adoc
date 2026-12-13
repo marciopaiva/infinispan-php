@@ -40,6 +40,9 @@ curl --digest -u admin:password -X POST \
 
 See the link:{server_docs}[{brandname} Server Guide] for the other ways to run a server.
 
+NOTE: With Docker Desktop on macOS or Windows, Podman without root, or WSL, your machine cannot reach the address the server announces inside the container.
+Add `+'intelligence' => 'basic'+` to the client options, as <<Basic Intelligence>> shows, or some operations wait for the timeout.
+
 === Installation
 
 Install the extension with https://github.com/php/pie[PIE] 1.6.0 or later:

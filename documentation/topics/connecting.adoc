@@ -52,6 +52,11 @@ See <<Retries and Failover>>.
 | the client default
 | Seconds a failed server is skipped before it is tried again; `0` never skips one.
 
+| `intelligence`
+| `hash_distribution_aware`
+| `basic` sends every request to the listed servers.
+See <<Basic Intelligence>>.
+
 | `uri`
 | none
 | A Hot Rod URI, in place of the options it covers.
