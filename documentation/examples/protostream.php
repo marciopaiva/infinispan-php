@@ -47,6 +47,42 @@ function integerKeys(Infinispan\Cache $products): void
     }
 }
 
+function continuousQuery(Infinispan\Cache $products): void
+{
+    // tag::continuous-query[]
+    $changes = $products->continuousQuery(
+        'FROM shop.Product WHERE price < :max',
+        ['max' => 10],
+        existing: true,
+    );
+    // end::continuous-query[]
+
+    $clip = (new Product())->setName('clip')->setPrice(1);
+    $products->put(ProtoStream::wrapString('p9'), ProtoStream::wrapMessage('shop.Product', $clip->serializeToString()));
+    $products->remove(ProtoStream::wrapString('p9'));
+
+    $seen = [];
+    // tag::continuous-query-events[]
+    while (($change = $changes->next(timeout: 1.0)) !== null) {
+        $key = ProtoStream::unwrap($change['key'])['value'];
+        if ($change['type'] === 'leaving') {
+            echo $key, " left\n";
+        } else {
+            $product = new Product();
+            $product->mergeFromString($change['value']);
+            echo $key, ' ', $change['type'], ': ', $product->getName(), "\n";
+        }
+        // end::continuous-query-events[]
+        $seen[] = $change['type'] . ' ' . $key;
+        // tag::continuous-query-events[]
+    }
+    $changes->close();
+    // end::continuous-query-events[]
+    if (!in_array('joining p9', $seen, true) || !in_array('leaving p9', $seen, true)) {
+        throw new RuntimeException('saw ' . implode(', ', $seen));
+    }
+}
+
 function queryProducts(Infinispan\Cache $products): void
 {
     // tag::query[]
