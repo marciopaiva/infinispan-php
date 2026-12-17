@@ -17,6 +17,9 @@ include::{examples}/connecting.php[tag=mechanisms,indent=0]
 | `SCRAM-SHA-512`
 | The usual choice and the default: the password never travels, and the server keeps a salted hash of it.
 
+| `SCRAM-SHA-256`
+| The server offers SCRAM, but not with SHA-512.
+
 | `DIGEST-SHA-256`
 | The server is configured for digest authentication.
 
@@ -27,7 +30,13 @@ Use it over TLS only: the password travels as is.
 | `OAUTHBEARER`
 | An OAuth 2.0 provider, such as Keycloak, issues tokens for the server.
 Give the token in `oauth_token`, instead of `username` and `password`; `sasl_mechanism` does not name it.
+
+| `EXTERNAL`
+| The server trusts the TLS client certificate as the identity.
+See <<Certificate Authentication>>.
 |===
+
+NOTE: `SCRAM-SHA-256` and `EXTERNAL` need a release of the extension later than 0.10.0.
 
 Wrong credentials throw `Infinispan\AuthenticationException`.
 
@@ -67,3 +76,17 @@ The host of the first server by default.
 ====
 The extension always verifies certificates; there is no option to turn the check off.
 ====
+
+=== Certificate Authentication
+
+With `EXTERNAL`, the client proves who it is with its TLS certificate instead of a password.
+Give the certificate and key in `tls`, and no `username`:
+
+[source,php,options="nowrap"]
+----
+include::{examples}/connecting.php[tag=external,indent=0]
+----
+
+Without `cert_file` and `key_file`, the client throws `ValueError` before it connects.
+The server must be configured with a trust store, so that it maps the certificate to a user.
+

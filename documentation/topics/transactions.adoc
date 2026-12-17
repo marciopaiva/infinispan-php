@@ -1,7 +1,13 @@
 == Transactions
 
 A transaction applies a group of writes together, or none of them.
-It needs a transactional cache, configured with `<transaction mode="NON_XA"/>`.
+
+=== Cache Configuration
+
+A transaction needs a transactional cache, configured with `<transaction mode="NON_XA" locking="OPTIMISTIC"/>`.
+On any other cache, the commit fails.
+
+=== Running a Transaction
 
 Read and write through the `Infinispan\Transaction` that `transaction` passes to your callable:
 
@@ -10,9 +16,28 @@ Read and write through the `Infinispan\Transaction` that `transaction` passes to
 include::{examples}/features.php[tag=transaction,indent=0]
 ----
 
-The writes are sent together when the callable returns.
-`transaction` returns `false` when the server rolled them back because a value the callable read changed meanwhile.
-None of the writes happened then, and the usual answer is to run the callable again.
+`get`:: Returns what the transaction itself wrote, or reads the value from the server and records its version.
+`put`, `remove`:: Record the change.
+Nothing reaches the server yet.
 
+The writes are sent together when the callable returns.
 When the callable throws, nothing is written and the exception propagates.
 The `Transaction` only works inside its callable.
+
+=== Optimistic Locking
+
+When the transaction reads a value and then writes it, the server checks at commit that the value did not change in between.
+If it did, `transaction` returns `false` and none of the writes happened:
+
+[source,php,options="nowrap"]
+----
+include::{examples}/features.php[tag=transaction-conflict,indent=0]
+----
+
+The usual answer is to run the callable again, with its reads, as the first example does.
+The server does not check a value the transaction writes without reading it first.
+
+=== Limits
+
+* The extension supports one-phase `NON_XA` transactions; it does not take part in XA transactions or recovery.
+* The server gives a transaction 60 seconds to complete.

@@ -18,15 +18,25 @@ An event has `type`, `key`, `version` and `retried`.
 `type` is `created`, `modified`, `removed` or `expired`; `version` is `null` for the last two.
 Two more types can appear: `custom`, which only a server-side converter produces, and `unknown`, for an event kind newer than the extension.
 
+=== Choosing Events
+
 `events` limits the types the server sends.
-`existing: true` first reports every entry already in the cache as `created`.
+`existing: true` first reports every entry already in the cache as `created`:
+
+[source,php,options="nowrap"]
+----
+include::{examples}/features.php[tag=listener-options,indent=0]
+----
+
+=== Reconnecting
 
 When the connection fails, `next` throws `ConnectionException`.
 Listen again then, knowing that the events in between are lost.
+With `existing: true`, the new listener reports what the cache holds by then.
 
 === Counter Events
 
-A counter has a listener too, with the old and new value and state of each change:
+A counter has a listener too, with the old and new value and state of each change; see <<Distributed Counters>>:
 
 [source,php,options="nowrap"]
 ----

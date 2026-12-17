@@ -62,6 +62,11 @@ function mechanisms(): void
         'username' => 'app',
         'password' => 'secret',
     ]);
+    $scram256 = new Infinispan\Client([
+        'username' => 'app',
+        'password' => 'secret',
+        'sasl_mechanism' => 'SCRAM-SHA-256',
+    ]);
     $digest = new Infinispan\Client([
         'username' => 'app',
         'password' => 'secret',
@@ -72,6 +77,21 @@ function mechanisms(): void
         'tls' => true,
     ]);
     // end::mechanisms[]
+}
+
+function external(): void
+{
+    // tag::external[]
+    $client = new Infinispan\Client([
+        'servers' => 'cache-1.example.com:11222',
+        'sasl_mechanism' => 'EXTERNAL',
+        'tls' => [
+            'ca_file' => '/etc/infinispan/ca.pem',
+            'cert_file' => '/etc/infinispan/client.pem',
+            'key_file' => '/etc/infinispan/client-key.pem',
+        ],
+    ]);
+    // end::external[]
 }
 
 function tls(): Infinispan\Client

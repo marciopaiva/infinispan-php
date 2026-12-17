@@ -1,19 +1,37 @@
 == Near Caching
 
-A near cache keeps recently read values in the memory of the PHP process, so repeated reads do not reach the server:
+=== Overview
+
+A near cache keeps recently read values in the memory of the PHP process, so repeated reads do not reach the server.
+The server sends an event when a value changes, and the near cache drops its copy.
+
+=== Configuration
 
 [source,php,options="nowrap"]
 ----
 include::{examples}/features.php[tag=near-cache,indent=0]
 ----
 
-The near cache holds up to `size` values and drops one when the server reports that it changed.
+The near cache holds up to `size` values, 1000 by default.
 In PHP-FPM a worker keeps it across requests, which suits values that every request reads and that change rarely.
 
-Before each read, the near cache processes the changes that already arrived, so an idle worker does not serve a value changed long ago.
-A write still takes the network's delay to reach other processes.
+=== Behavior
 
-A near cache has `get`, `put`, `remove`, `clear` and `statistics`.
-Each one costs a connection and memory in every process.
-If its connection drops, it is rebuilt on the next call.
-A `clear` made through another client is not seen.
+* `get` returns the value from memory when it has one.
+Otherwise it reads the value from the server and keeps it.
+* `put`, `remove` and `clear` go to the server, and then drop the local copy.
+* Before each read, the near cache processes the changes that already arrived, so an idle worker does not serve a value changed long ago.
+A write still takes the network's delay to reach other processes.
+* A `clear` made through another client is not seen: the server sends no event for it.
+* If its connection drops, the near cache is rebuilt on the next call.
+
+Each near cache costs a connection and memory in every process.
+
+=== Statistics
+
+`statistics` counts the reads served from memory, the reads that reached the server, and the values dropped because they changed:
+
+[source,php,options="nowrap"]
+----
+include::{examples}/features.php[tag=near-cache-statistics,indent=0]
+----

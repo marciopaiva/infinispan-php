@@ -7,6 +7,19 @@
 include::{examples}/features.php[tag=iteration,indent=0]
 ----
 
-The entries come one batch per round trip.
-Each `foreach` starts a new pass.
-Entries written meanwhile may or may not be seen.
+=== Batch Size
+
+The entries come one batch per round trip, 100 by default.
+Use a larger batch for many small values, and a smaller one when the values are large:
+
+[source,php,options="nowrap"]
+----
+include::{examples}/features.php[tag=iteration-batch,indent=0]
+----
+
+=== Behavior
+
+* Each `foreach` starts a new pass.
+* Entries written meanwhile may or may not be seen.
+* On a cluster, the extension reads each node in turn, so every entry is seen once.
+* The server drops an iteration that is idle for five minutes, and the next batch then fails.
