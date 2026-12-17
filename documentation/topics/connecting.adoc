@@ -148,6 +148,10 @@ A URI with a user name must also have the password, so give both in the options 
 When an operation fails because a server is down or does not answer in time, the client tries it on another node, up to `max_retries` times.
 A server that fails is skipped for `server_failure_timeout` seconds, so later operations do not wait on it again.
 
+The client also tries another node when a server answers that it suspects another node, or that its cache or the server itself is stopping, as happens during a rolling restart.
+That server answered, so it is not skipped.
+This needs a release of the extension later than 0.10.0; earlier ones throw `ServerException` for those answers.
+
 [WARNING]
 ====
 A write that timed out may still have been applied on the server before the client tried it elsewhere.
