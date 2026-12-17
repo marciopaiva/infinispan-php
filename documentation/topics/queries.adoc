@@ -78,6 +78,128 @@ include::{examples}/protostream.php[tag=pagination,indent=0]
 
 When `hit_count_exact` is `false`, the server stopped counting, and there are at least `hit_count` matches.
 
+=== Schemas and Indexes
+
+The server runs a query on a cache without an index by reading every entry.
+An index makes queries fast, and full-text, spatial and vector queries need one.
+
+Annotations in the comments of the schema say what to index:
+
+[source,protobuf,options="nowrap"]
+----
+include::{examples}/person.proto[lines=2..-1]
+----
+
+`@Keyword` indexes a whole string, `@Basic` a number, and `@Text` the words of a text.
+`sortable` and `projectable` let `ORDER BY` and `SELECT` use the index.
+
+Register the schema, then create a cache that indexes the type:
+
+[source,php,options="nowrap"]
+----
+include::{examples}/queries.php[tag=indexed-cache,indent=0]
+----
+
+=== Nested Type Queries
+
+Reach the fields of a nested message with a dot, also when the message has a list of them:
+
+[source,php,options="nowrap"]
+----
+include::{examples}/queries.php[tag=nested,indent=0]
+----
+
+=== Spatial Queries
+
+Spatial queries find entries by their coordinates.
+`@GeoPoint` makes one field out of a latitude and a longitude:
+
+[source,protobuf,options="nowrap"]
+----
+include::{examples}/restaurant.proto[lines=2..-1]
+----
+
+==== Within a Circle
+
+Give the center and the radius.
+The unit is `km`, `mi`, `yd` or `nm`, and meters without one:
+
+[source,php,options="nowrap"]
+----
+include::{examples}/queries.php[tag=circle,indent=0]
+----
+
+==== Within a Box
+
+Give the top left and the bottom right corners:
+
+[source,php,options="nowrap"]
+----
+include::{examples}/queries.php[tag=box,indent=0]
+----
+
+==== Within a Polygon
+
+Give each corner:
+
+[source,php,options="nowrap"]
+----
+include::{examples}/queries.php[tag=polygon,indent=0]
+----
+
+==== Distance
+
+`distance` returns how far an entry is from a point, in meters, and sorts by it:
+
+[source,php,options="nowrap"]
+----
+include::{examples}/queries.php[tag=distance,indent=0]
+----
+
+=== Vector Search
+
+A vector query returns the entries whose vectors are nearest to yours, for example the embeddings of a text.
+Declare the vector with its dimension in the schema:
+
+[source,protobuf,options="nowrap"]
+----
+include::{examples}/article.proto[lines=2..-1]
+----
+
+WARNING: In proto3, `google/protobuf` packs repeated numbers, and the server cannot index a packed field.
+It stores the entry and logs `ISPN028026`, but no query on the index finds that entry.
+Set `[packed = false]` on every repeated number of an indexed type, as the schema does.
+
+==== Nearest Neighbors
+
+The `+<->+` operator takes the vector, and the number after `~` says how many entries to return:
+
+[source,php,options="nowrap"]
+----
+include::{examples}/queries.php[tag=knn,indent=0]
+----
+
+`score` returns how close each entry is, and the closest one comes first.
+A parameter cannot hold a list, so write the vector in the query.
+
+==== With a Filter
+
+`FILTERING` searches only among the entries that match a condition:
+
+[source,php,options="nowrap"]
+----
+include::{examples}/queries.php[tag=knn-filter,indent=0]
+----
+
+=== Full-Text Queries
+
+The `:` operator finds the words of a `@Text` field:
+
+[source,php,options="nowrap"]
+----
+include::{examples}/queries.php[tag=full-text,indent=0]
+----
+
 === Delete Statements
 
 `executeStatement` runs a `DELETE` and returns how many entries it removed:

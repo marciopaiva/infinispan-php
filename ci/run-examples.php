@@ -15,6 +15,7 @@ require "$examples/cache-operations.php";
 require "$examples/features.php";
 require "$examples/connecting.php";
 require "$examples/protostream.php";
+require "$examples/queries.php";
 // google/protobuf and the classes generated from shop.proto.
 require "$examples/vendor/autoload.php";
 
@@ -104,6 +105,24 @@ run('store-products', fn () => storeProducts($client->cache('products')));
 run('filter', fn () => filtering($client->cache('products')));
 run('aggregation', fn () => aggregation($client->cache('products')));
 run('pagination', fn () => pagination($client->cache('products')));
+run('indexed-cache', function () use ($client, $examples) {
+    chdir($examples); // the example reads person.proto from there
+    indexedCache($client);
+});
+foreach (['restaurant' => 'Restaurant', 'article' => 'Article'] as $file => $type) {
+    $client->registerProtoSchema("$file.proto", file_get_contents("$examples/$file.proto"));
+    $admin->getOrCreateCache(
+        "{$file}s",
+        configuration: '<distributed-cache><encoding media-type="application/x-protostream"/>'
+            . '<indexing storage="local-heap"><indexed-entities>'
+            . "<indexed-entity>guide.$type</indexed-entity>"
+            . '</indexed-entities></indexing></distributed-cache>',
+        volatile: true,
+    );
+}
+run('nested', fn () => nestedQuery($client->cache('people')));
+run('spatial', fn () => spatialQueries($client->cache('restaurants')));
+run('vector-and-full-text', fn () => vectorQueries($client->cache('articles')));
 run('continuous-query', fn () => continuousQuery($client->cache('products')));
 run('projection', fn () => projection($client->cache('products')));
 run('statement', fn () => statement($client->cache('products')));

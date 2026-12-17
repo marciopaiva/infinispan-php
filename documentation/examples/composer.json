@@ -10,7 +10,8 @@
     "autoload": {
         "psr-4": {
             "Shop\\": "generated/Shop/",
-            "GPBMetadata\\": "generated/GPBMetadata/"
+            "GPBMetadata\\": "generated/GPBMetadata/",
+            "Guide\\": "generated/Guide/"
         }
     }
 }
