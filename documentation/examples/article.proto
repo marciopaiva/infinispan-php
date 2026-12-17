@@ -1,0 +1,16 @@
+// A schema the query examples register (topics/queries.adoc).
+syntax = "proto3";
+package guide;
+
+/** @Indexed */
+message Article {
+  /** @Keyword(projectable = true, sortable = true) */
+  string title = 1;
+  /** @Keyword(projectable = true) */
+  string topic = 2;
+  /** @Text */
+  string summary = 3;
+  // The server cannot index a packed field, which proto3 writes by default.
+  /** @Vector(dimension = 3, similarity = COSINE) */
+  repeated float embedding = 4 [packed = false];
+}

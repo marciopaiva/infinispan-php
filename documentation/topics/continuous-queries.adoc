@@ -1,0 +1,31 @@
+[[continuous-queries]]
+== Continuous Queries
+
+=== Overview
+
+A continuous query stays registered on the server, which reports every entry that starts to match it (`joining`), changes while it matches (`updated`) or stops matching (`leaving`).
+With `existing: true`, the entries that already match arrive first:
+
+[source,php,options="nowrap"]
+----
+include::{examples}/protostream.php[tag=continuous-query,indent=0]
+----
+
+=== Receiving Events
+
+Read the changes with `next`, which waits up to `timeout` seconds and returns null when nothing came:
+
+[source,php,options="nowrap"]
+----
+include::{examples}/protostream.php[tag=continuous-query-events,indent=0]
+----
+
+`key` is the key as stored, which `ProtoStream::unwrap` reads.
+`value` is the entity's Protobuf bytes; on `leaving` it is the entry's last value.
+A query that selects fields sets `columns` to the list of values instead, and `value` to null.
+
+=== Lifecycle
+
+Like a listener, a continuous query has a connection of its own and blocks while it waits, so it belongs in a long-running worker, not in a web request; see <<event-listeners>>.
+When its connection ends, `next` throws `ConnectionException`: open it again with `existing: true` to pick up.
+With `existing: true`, every entry in the cache must be of a type a registered schema defines, or opening the query fails.

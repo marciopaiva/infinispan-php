@@ -97,3 +97,63 @@ function queryProducts(Infinispan\Cache $products): void
         throw new RuntimeException('the query found nothing');
     }
 }
+
+/** Stores the products the query examples look for. */
+function storeProducts(Infinispan\Cache $products): void
+{
+    $catalog = ['p1' => ['pen', 3], 'p2' => ['pencil', 2], 'p3' => ['paper', 8], 'p4' => ['notebook', 12], 'p5' => ['stapler', 25]];
+    foreach ($catalog as $key => [$name, $price]) {
+        $product = (new Product())->setName($name)->setPrice($price);
+        $products->put(
+            ProtoStream::wrapString($key),
+            ProtoStream::wrapMessage('shop.Product', $product->serializeToString()),
+        );
+    }
+}
+
+function filtering(Infinispan\Cache $products): void
+{
+    // tag::filter[]
+    $result = $products->query(
+        "FROM shop.Product WHERE price BETWEEN :min AND :max AND name LIKE 'pen%'",
+        ['min' => 1, 'max' => 10],
+    );
+    // end::filter[]
+    $names = array_map(function (string $bytes) {
+        $product = new Product();
+        $product->mergeFromString($bytes);
+        return $product->getName();
+    }, $result['rows']);
+    sort($names);
+    if ($names !== ['pen', 'pencil']) {
+        throw new RuntimeException('found ' . implode(', ', $names));
+    }
+}
+
+function aggregation(Infinispan\Cache $products): void
+{
+    // tag::aggregation[]
+    $result = $products->query('SELECT COUNT(*), MIN(price), MAX(price) FROM shop.Product WHERE price < 20');
+    [$count, $cheapest, $dearest] = $result['rows'][0];
+    // end::aggregation[]
+    if ([$count, $cheapest, $dearest] !== [4, 2, 12]) {
+        throw new RuntimeException(json_encode($result['rows']));
+    }
+}
+
+function pagination(Infinispan\Cache $products): void
+{
+    // tag::pagination[]
+    $page = $products->query(
+        'SELECT name FROM shop.Product WHERE price < 20 ORDER BY price',
+        offset: 2,
+        limit: 2,
+    );
+    // $page['rows'] holds the third and fourth names, and
+    // $page['hit_count'] the number of matches on every page.
+    // end::pagination[]
+    if ($page['rows'] !== [['paper'], ['notebook']] || $page['hit_count'] !== 4) {
+        throw new RuntimeException(json_encode($page));
+    }
+}
+

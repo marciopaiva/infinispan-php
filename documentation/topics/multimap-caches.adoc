@@ -1,13 +1,46 @@
 == Multimap Caches
 
 A multimap cache keeps a collection of values under each key.
-It is an ordinary cache on the server.
+It is an ordinary cache on the server, which you create like any other.
+
+=== Storing and Retrieving Values
+
+`$client->multimap('name')` returns an `Infinispan\Multimap`.
+`put` adds one value to the ones the key already has, and `get` returns them all:
 
 [source,php,options="nowrap"]
 ----
 include::{examples}/features.php[tag=multimap,indent=0]
 ----
 
-`$client->multimap('name')` returns an `Infinispan\Multimap` with `get`, `getWithMetadata`, `put`, `remove`, `removeValue`, `containsKey`, `containsValue`, `containsEntry` and `size`.
-`put` adds one value; `remove` removes the key and all its values.
+A key without values returns an empty array.
 `$client->multimap('name', duplicates: true)` keeps the same value more than once under a key.
+Use the same setting everywhere: it belongs to the handle, not to the cache.
+
+=== Metadata
+
+`getWithMetadata` also returns the version and the expiration of the key, and when it was created and last used:
+
+[source,php,options="nowrap"]
+----
+include::{examples}/features.php[tag=multimap-metadata,indent=0]
+----
+
+The lifespan and the maximum idle time apply to the key with all its values, not to one value.
+
+=== Checking Contents
+
+[source,php,options="nowrap"]
+----
+include::{examples}/features.php[tag=multimap-checks,indent=0]
+----
+
+=== Removing Values
+
+Remove one value, or the key with all its values.
+Both methods return whether there was something to remove:
+
+[source,php,options="nowrap"]
+----
+include::{examples}/features.php[tag=multimap-remove,indent=0]
+----
