@@ -150,7 +150,7 @@ A server that fails is skipped for `server_failure_timeout` seconds, so later op
 
 The client also tries another node when a server answers that it suspects another node, or that its cache or the server itself is stopping, as happens during a rolling restart.
 That server answered, so it is not skipped.
-This needs a release of the extension later than 0.10.0; earlier ones throw `ServerException` for those answers.
+This needs version 0.10.1 or later of the extension; earlier ones throw `ServerException` for those answers.
 
 [WARNING]
 ====
