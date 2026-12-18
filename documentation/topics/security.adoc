@@ -36,7 +36,7 @@ Give the token in `oauth_token`, instead of `username` and `password`; `sasl_mec
 See <<Certificate Authentication>>.
 |===
 
-NOTE: `SCRAM-SHA-256` and `EXTERNAL` need a release of the extension later than 0.10.0.
+NOTE: `SCRAM-SHA-256` and `EXTERNAL` need version 0.10.1 or later of the extension.
 
 Wrong credentials throw `Infinispan\AuthenticationException`.
 
